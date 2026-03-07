@@ -1,34 +1,49 @@
 # syntax = docker/dockerfile:1
 
-# Use Ruby 3.3.7
 ARG RUBY_VERSION=3.3.7
 FROM ruby:$RUBY_VERSION-slim
 
-# Rails app lives here
+# Set working directory
 WORKDIR /rails
 
-# Install base packages
+# Install OS dependencies
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential ca-certificates default-mysql-client default-libmysqlclient-dev git && \
-    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+    apt-get install --no-install-recommends -y \
+      build-essential \
+      default-mysql-client \
+      default-libmysqlclient-dev \
+      git \
+      nodejs \
+      yarn \
+      libyaml-dev \
+      pkg-config \
+      ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
 
-# Install application gems
+# Install bundler
+RUN gem install bundler
+
+# Copy Gemfiles first (for caching)
 COPY Gemfile Gemfile.lock ./
 
-# Configure bundler and install gems with retry logic
-RUN bundle config set --local deployment 'false' && \
-    bundle config set --local path 'vendor/bundle' && \
+# Install gems into a **global location outside app mount**
+RUN bundle config set --local path '/usr/local/bundle' && \
     bundle install --jobs 4 --retry 3
 
-# Copy application code
+# Add gem executables to PATH
+ENV PATH="/usr/local/bundle/bin:${PATH}"
+
+# Copy the rest of the app
 COPY . .
 
-# Precompile bootsnap code for faster boot times
+# Precompile bootsnap (optional, improves boot time)
 RUN bundle exec bootsnap precompile --gemfile app/ lib/
 
-# Entrypoint prepares the database
+# Expose Rails port
+EXPOSE 3000
+
+# Entrypoint (optional)
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
-# Start the server by default
-EXPOSE 3000
-CMD ["rails", "server", "-b", "0.0.0.0"]
+# Default command
+CMD ["bundle", "exec", "rails", "server", "-b", "0.0.0.0"]
