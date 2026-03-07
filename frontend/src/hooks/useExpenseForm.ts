@@ -47,8 +47,7 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
 
     if (!formData.date) {
       newErrors.date = "Date is required";
-    }
-
+    } 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };

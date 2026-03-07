@@ -50,15 +50,17 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - ./backend:/rails
-      - backend_gems:/usr/local/bundle
+      - ./backend:/rails        # Mount app code
+      - backend_gems:/usr/local/bundle  # Keep gems outside host code
     command: >
-      sh -c "
-        bundle install &&
-        rails db:migrate &&
-        rails db:seed &&
-        rails server -b 0.0.0.0
-      "
+        sh -c "
+          bundle install &&
+          rails db:migrate &&
+          rails db:seed &&
+          rails server -b 0.0.0.0
+          "
+
+      
     networks:
       - expense_network
 
