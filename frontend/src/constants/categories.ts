@@ -2,7 +2,7 @@
  * Expense category constants
  */
 
-export const EXPENSE_CATEGORIES = [
+export const DEFAULT_EXPENSE_CATEGORIES: string[] = [
   "Food",
   "Transportation",
   "Entertainment",
@@ -15,4 +15,4 @@ export const EXPENSE_CATEGORIES = [
   "Other",
 ] as const;
 
-export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+export type ExpenseCategory = string;
